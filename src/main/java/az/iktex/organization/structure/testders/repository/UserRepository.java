@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.repository;
 
+import az.iktex.organization.structure.testders.component.RequestContext;
 import az.iktex.organization.structure.testders.dto.UserInfoRequest;
 import az.iktex.organization.structure.testders.dto.UserInfoResponse;
 import jakarta.annotation.PostConstruct;
@@ -20,8 +21,10 @@ public class UserRepository {
 
     private final Map<Long, UserInfoResponse> storage = new ConcurrentHashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(0);
+    private final RequestContext requestContext;
 
-    public UserRepository() {
+    public UserRepository(RequestContext requestContext) {
+        this.requestContext = requestContext;
         log.info("UserRepository yaradildi, hashCode={}", this.hashCode());
     }
 
@@ -47,6 +50,7 @@ public class UserRepository {
     }
 
     public UserInfoResponse findById(Long id) {
+        log.info("[Repository] requestId={}", requestContext.getRequestId());
         UserInfoResponse user = storage.get(id);
         if (user == null) {
             throw new NoSuchElementException("User tapilmadi: " + id);
