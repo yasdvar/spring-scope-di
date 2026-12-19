@@ -46,6 +46,11 @@ public class UserInfoController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/recent")
+    public ResponseEntity<List<UserInfoResponse>> getRecentlyViewed() {
+        return ResponseEntity.ok(userInfoService.getRecentlyViewed());
+    }
+
     @GetMapping("/all")
     public ResponseEntity<List<UserInfoResponse>> getAllUsers() {
         return ResponseEntity.ok(userInfoService.getAllUsers());
