@@ -3,6 +3,7 @@ package az.iktex.organization.structure.testders.service;
 import az.iktex.organization.structure.testders.component.RecentlyViewedUsers;
 import az.iktex.organization.structure.testders.component.RequestContext;
 import az.iktex.organization.structure.testders.component.UserAuditLog;
+import az.iktex.organization.structure.testders.component.UserStatistics;
 import az.iktex.organization.structure.testders.dto.UserInfoRequest;
 import az.iktex.organization.structure.testders.dto.UserInfoResponse;
 import az.iktex.organization.structure.testders.repository.UserRepository;
@@ -21,17 +22,20 @@ public class UserInfoService {
     private final ObjectProvider<UserAuditLog> auditLogProvider;
     private final RequestContext requestContext;
     private final RecentlyViewedUsers recentlyViewedUsers;
+    private final UserStatistics userStatistics;
     private NotificationService notificationService;
 
     public UserInfoService(UserRepository userRepository,
                            List<UserRepository> allRepositories,
                            ObjectProvider<UserAuditLog> auditLogProvider,
                            RequestContext requestContext,
-                           RecentlyViewedUsers recentlyViewedUsers) {
+                           RecentlyViewedUsers recentlyViewedUsers,
+                           UserStatistics userStatistics) {
         this.userRepository = userRepository;
         this.auditLogProvider = auditLogProvider;
         this.requestContext = requestContext;
         this.recentlyViewedUsers = recentlyViewedUsers;
+        this.userStatistics = userStatistics;
         log.info("UserInfoService yaradildi, hashCode={}, repositoryCount={}",
                 this.hashCode(), allRepositories.size());
     }
@@ -47,6 +51,7 @@ public class UserInfoService {
         log.info("Audit action={} auditId={} createdAt={}",
                 auditLog.getAction(), auditLog.getAuditId(), auditLog.getCreatedAt());
         UserInfoResponse saved = userRepository.save(request);
+        userStatistics.incrementCreated();
         if (notificationService != null) {
             notificationService.sendWelcome(request.email());
         }
@@ -57,6 +62,7 @@ public class UserInfoService {
         log.info("[Service] requestId={}", requestContext.getRequestId());
         UserInfoResponse user = userRepository.findById(id);
         recentlyViewedUsers.add(id);
+        userStatistics.incrementGetById();
         return user;
     }
 
